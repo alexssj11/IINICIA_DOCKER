@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: iinicia_postgres
+    restart: always
+    expose:
+      - "5432"
+    environment:
+      POSTGRES_DB: moodle
+      POSTGRES_USER: moodleuser
+      POSTGRES_PASSWORD: moodlepassword123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - iinicia_net
+
+  moodle:
+    image: iinicia-infra-moodle
+    build: .
+    container_name: iinicia_moodle
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - postgres
+    volumes:
+      - moodle_html:/var/www/html
+      - moodle_data:/var/www/moodledata
+    networks:
+      - iinicia_net
+
+volumes:
+  postgres_data:
+  moodle_html:
+  moodle_data:
+
+networks:
+  iinicia_net:
+    driver: bridge
